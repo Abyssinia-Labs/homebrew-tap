@@ -73,6 +73,7 @@ installed keg to `pinkvault`, and `brew upgrade` then installs 0.7.0.
 A rename, not an `Aliases/` entry: an alias lets the old name install the new
 formula, but Homebrew moves an installed formula only for a rename.
 
-For 0.7, the formula also links `latem-vault` and `openvault`, the names
-before it, to `pinkvault`. Run by an old name, it says first, on stderr, that
-it is `pinkvault` now. OV-15 takes them out.
+For 0.7 only, the formula also linked `latem-vault` and `openvault`, the
+names before it, to `pinkvault`. From 0.8.0 it links `pinkvault` and `pink`
+alone. `formula_renames.json` stays, so a machine still on latem-vault 0.6.0
+moves to `pinkvault` on `brew upgrade`.

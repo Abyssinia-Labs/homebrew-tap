@@ -147,10 +147,6 @@ cat > "$formula.tmp" <<'EOF'
 class Pinkvault < Formula
   # pinkvault's short name, linked to it.
   SHORT_NAMES = %w[pink].freeze
-  # Its names before 0.7.0, latem vault's and OpenVault's, linked to it for
-  # one release. Run by one, it says first, on stderr, that it is pinkvault
-  # now. OV-15 takes them out.
-  OLD_NAMES = %w[latem-vault openvault].freeze
 
   desc "Encrypted secrets, variables and files synced across your own devices"
   homepage "https://github.com/Abyssinia-Labs/latem-vault"
@@ -188,22 +184,18 @@ __REVISION__
     bin.install "pinkvault"
     # Linked here rather than taken from the archive's own links, so the
     # names are this formula's to change. The caveats name them too.
-    (SHORT_NAMES + OLD_NAMES).each { |name| bin.install_symlink "pinkvault" => name }
+    SHORT_NAMES.each { |name| bin.install_symlink "pinkvault" => name }
   end
 
   def caveats
     <<~EOS
       pink is a short name for pinkvault: `pink devices` runs
-      `pinkvault devices`. For this release only, latem-vault and openvault
-      run it too, after a line on stderr naming pinkvault.
+      `pinkvault devices`.
 
-      latem vault is now PinkVault. Update latem to 0.14.0 or later, then run:
-        pinkvault service install
-      It stops the old service, moves ~/.latem-vault (or ~/.openvault) to
-      ~/.pinkvault and starts PinkVault's. A service installed by 0.6.0
-      started that version's keg, which this upgrade removed, so it is not
-      running until you do. On a Mac, allow pinkvault on the local network
-      when macOS asks, or it can't sync.
+      Since 0.8.0, pinkvault looks for the vault only in ~/.pinkvault. One
+      still in ~/.latem-vault or ~/.openvault isn't moved: pinkvault stops
+      and says which folder to move. The 0.8.0 release notes say how:
+        https://github.com/Abyssinia-Labs/latem-vault/releases/tag/v0.8.0
     EOS
   end
 
@@ -211,11 +203,6 @@ __REVISION__
     assert_match "pinkvault #{version} (", shell_output("#{bin}/pinkvault --version")
     SHORT_NAMES.each do |name|
       assert_match "pinkvault #{version} (", shell_output("#{bin}/#{name} --version")
-    end
-    OLD_NAMES.each do |name|
-      old = shell_output("#{bin}/#{name} --version 2>&1")
-      assert_match "`#{name}` is now `pinkvault`", old
-      assert_match "pinkvault #{version} (", old
     end
   end
 end
@@ -234,8 +221,8 @@ rm "$formula.tmp" "$formula.new"
 # The rename, with the formula it names: latem-vault's formula goes, and
 # formula_renames.json says where. Homebrew reads the old name from here, not
 # from an alias: an alias resolves `brew install latem-vault`, but only a
-# rename moves a latem-vault already installed. OV-15 can drop this block;
-# the file stays as long as anyone may upgrade from 0.6.0.
+# rename moves a latem-vault already installed. It stays as long as anyone
+# may upgrade from 0.6.0.
 rm -f "$old_formula"
 printf '{\n  "latem-vault": "pinkvault"\n}\n' > "$renames"
 

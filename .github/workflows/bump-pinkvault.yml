@@ -108,8 +108,15 @@ jobs:
           brew style abyssinia-labs/tap/pinkvault
           brew test abyssinia-labs/tap/pinkvault
           brew audit --strict --online abyssinia-labs/tap/pinkvault
-          for name in pinkvault pink latem-vault openvault; do
+          for name in pinkvault pink; do
             "$(brew --prefix)/bin/$name" --version
+          done
+          # The names before 0.7.0 went in 0.8.0 (OV-15).
+          for name in latem-vault openvault; do
+            if [ -e "$(brew --prefix)/bin/$name" ]; then
+              echo "the formula still links $name" >&2
+              exit 1
+            fi
           done
 
   publish:
