@@ -1,20 +1,20 @@
-# Write Formula/pinkvault.rb for the latest PinkVault release, test it on
-# macOS and Linux, and push it. bump.yml does the same for latem.
+# Write Formula/kist.rb for the latest Kist release, test it on macOS and
+# Linux, and push it. bump.yml does the same for latem.
 #
-# bin/bump-pinkvault verifies the release's checksums manifest against
-# pinkvault.pub before it writes a single sha256, so the formula only carries
-# what PinkVault's release key signed. The hourly check is one GitHub API call
+# bin/bump-kist verifies the release's checksums manifest against kist.pub
+# before it writes a single sha256, so the formula only carries what Kist's
+# release key signed. The hourly check is one GitHub API call
 # and exits; the test and publish jobs run only when there is a release to
 # write.
 #
-# The first time, the same change renames latem-vault to pinkvault
-# (bin/bump-pinkvault says how), so the test job first installs latem-vault
-# 0.6.0 and checks that brew update and brew upgrade take it to pinkvault.
+# The first time, the same change renames pinkvault to kist (bin/bump-kist
+# says how), so the test job first installs pinkvault 0.8.0 and checks that
+# brew update and brew upgrade take it to kist.
 #
 # Pushes made with GITHUB_TOKEN start no workflow, so test.yml never sees this
 # job's commit: the test job below is that check, run before the push.
 
-name: bump-pinkvault
+name: bump-kist
 
 on:
   schedule:
@@ -45,7 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
-        run: echo "version=$(bin/bump-pinkvault --check ${VERSION:+"$VERSION"})" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(bin/bump-kist --check ${VERSION:+"$VERSION"})" >> "$GITHUB_OUTPUT"
 
   test:
     needs: check
@@ -72,18 +72,18 @@ jobs:
           else
             brew install minisign
           fi
-      - name: install latem-vault, to upgrade from
-        if: hashFiles('Formula/latem-vault.rb') != ''
+      - name: install pinkvault, to upgrade from
+        if: hashFiles('Formula/pinkvault.rb') != ''
         run: |
           set -euo pipefail
           brew tap abyssinia-labs/tap "$GITHUB_WORKSPACE"
-          brew install abyssinia-labs/tap/latem-vault
-          echo "FROM_LATEM_VAULT=1" >> "$GITHUB_ENV"
+          brew install abyssinia-labs/tap/pinkvault
+          echo "FROM_PINKVAULT=1" >> "$GITHUB_ENV"
       - name: write the formula
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
-        run: bin/bump-pinkvault "$VERSION"
+        run: bin/bump-kist "$VERSION"
       - name: install and test it
         env:
           VERSION: ${{ needs.check.outputs.version }}
@@ -91,25 +91,34 @@ jobs:
           set -euo pipefail
           # brew taps a committed tree, so commit here; nothing is pushed.
           git add -A Formula formula_renames.json
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "pinkvault $VERSION"
-          if [ -n "${FROM_LATEM_VAULT:-}" ]; then
-            # What a machine with latem-vault 0.6.0 does: brew update pulls
-            # the tap, sees the rename and moves the keg to pinkvault, then
-            # brew upgrade installs this release.
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "kist $VERSION"
+          if [ -n "${FROM_PINKVAULT:-}" ]; then
+            # What a machine with pinkvault 0.8.0 does: brew update pulls the
+            # tap, sees the rename and moves the keg to kist, then brew
+            # upgrade installs this release.
             brew update
-            brew upgrade abyssinia-labs/tap/pinkvault
-            # The migrator leaves the old rack as a link to pinkvault's.
-            test -L "$(brew --cellar)/latem-vault"
-            "$(brew --prefix)/opt/pinkvault/bin/pinkvault" --version | grep -F "pinkvault $VERSION ("
+            brew upgrade abyssinia-labs/tap/kist
+            # The migrator leaves the old rack as a link to kist's.
+            test -L "$(brew --cellar)/pinkvault"
+            "$(brew --prefix)/opt/kist/bin/kist" --version | grep -F "kist $VERSION ("
+            # A service pinkvault installed starts opt/pinkvault/bin/pinkvault.
+            # Say whether that still runs; kist service install replaces it.
+            old="$(brew --prefix)/opt/pinkvault/bin/pinkvault"
+            if [ -x "$old" ]; then
+              "$old" --version
+            else
+              echo "::warning::$old is gone after the rename: a service pinkvault installed stops until kist service install"
+            fi
           else
             brew tap abyssinia-labs/tap "$GITHUB_WORKSPACE"
-            brew install abyssinia-labs/tap/pinkvault
+            brew install abyssinia-labs/tap/kist
           fi
-          brew style abyssinia-labs/tap/pinkvault
-          brew test abyssinia-labs/tap/pinkvault
-          brew audit --strict --online abyssinia-labs/tap/pinkvault
-          for name in pinkvault pink; do
-            "$(brew --prefix)/bin/$name" --version
+          brew style abyssinia-labs/tap/kist
+          brew test abyssinia-labs/tap/kist
+          brew audit --strict --online abyssinia-labs/tap/kist
+          # kist, and PinkVault's names for one release.
+          for name in kist pinkvault pink; do
+            "$(brew --prefix)/bin/$name" --version | grep -F "kist $VERSION ("
           done
           # The names before 0.7.0 went in 0.8.0 (OV-15).
           for name in latem-vault openvault; do
@@ -133,9 +142,9 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           set -euo pipefail
-          bin/bump-pinkvault "$VERSION"
+          bin/bump-kist "$VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A Formula formula_renames.json
-          git commit -m "pinkvault $VERSION"
+          git commit -m "kist $VERSION"
           git push origin HEAD:main
