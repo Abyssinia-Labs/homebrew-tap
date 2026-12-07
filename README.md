@@ -4,7 +4,7 @@
 brew install abyssinia-labs/tap/latem
 latem setup
 
-brew install abyssinia-labs/tap/pinkvault
+brew install abyssinia-labs/tap/kist
 ```
 
 [latem](https://github.com/Abyssinia-Labs/latem) runs your CI on machines you
@@ -38,42 +38,40 @@ gh workflow run bump.yml --repo Abyssinia-Labs/homebrew-tap
 When latem's signing key is rotated, `latem.pub` changes in the same release
 (latem's `docs/release.md`, §2).
 
-## PinkVault
+## Kist
 
-[PinkVault](https://github.com/Abyssinia-Labs/latem-vault) keeps secrets,
-variables and files encrypted on your own devices. `Formula/pinkvault.rb`
-installs a release's own archive, for the same four platforms, the same way:
-[`bin/bump-pinkvault`](bin/bump-pinkvault) verifies the release's checksums
-manifest against [`pinkvault.pub`](pinkvault.pub), PinkVault's own release key
-(`3AE5705FBEDAB5B2`, not latem's), before it writes a sha256.
-[`bump-pinkvault.yml`](.github/workflows/bump-pinkvault.yml) runs it hourly,
-tests the formula on macOS and Linux, and pushes it:
+[Kist](https://github.com/Abyssinia-Labs/latem-vault) keeps secrets,
+variables and files encrypted on your own devices. `Formula/kist.rb` installs a
+release's own archive, for the same four platforms, the same way:
+[`bin/bump-kist`](bin/bump-kist) verifies the release's checksums manifest
+against [`kist.pub`](kist.pub), Kist's own release key (`3AE5705FBEDAB5B2`, not
+latem's), before it writes a sha256.
+[`bump-kist.yml`](.github/workflows/bump-kist.yml) runs it hourly, tests the
+formula on macOS and Linux, and pushes it:
 
 ```sh
-gh workflow run bump-pinkvault.yml --repo Abyssinia-Labs/homebrew-tap
+gh workflow run bump-kist.yml --repo Abyssinia-Labs/homebrew-tap
 ```
 
-It also links `pink` to `pinkvault`, as latem's formula links `ltm`: a short
-name to type. A change to what the formula installs, with no new release, goes
-in with `bin/bump-pinkvault --revise`, which raises its `revision` so
-`brew upgrade` reinstalls it. When PinkVault's key is rotated, `pinkvault.pub`
-changes here before the first release the new key signs (latem-vault's
-`docs/release.md`).
+A change to what the formula installs, with no new release, goes in with
+`bin/bump-kist --revise`, which raises its `revision` so `brew upgrade`
+reinstalls it. When Kist's key is rotated, `kist.pub` changes here before the
+first release the new key signs (Kist's `docs/release.md`).
 
-### From latem vault
+### From PinkVault and latem vault
 
-PinkVault was latem vault until 0.7.0, and the formula was `latem-vault`.
-The first `bin/bump-pinkvault` run, for 0.7.0, takes out
-`Formula/latem-vault.rb` and adds [`formula_renames.json`](formula_renames.json),
-which names `pinkvault` as its new name, in the same commit. On a machine with
-latem-vault 0.6.0, `brew update` (which `brew upgrade` runs first) moves the
-installed keg to `pinkvault`, and `brew upgrade` then installs 0.7.0.
-`brew install abyssinia-labs/tap/latem-vault` installs `pinkvault`.
+Kist was PinkVault in 0.7 and 0.8, with the formula `pinkvault`, and latem
+vault before that, with `latem-vault`. Until kist 0.9.0 is released, the tap
+keeps `Formula/pinkvault.rb` at 0.8.0. The first `bin/bump-kist` run, for
+0.9.0, takes it out and has [`formula_renames.json`](formula_renames.json) name
+`kist` as the new name of both, in the same commit. On a machine with pinkvault,
+`brew update` (which `brew upgrade` runs first) moves the installed keg to
+`kist`, and `brew upgrade` then installs 0.9.0.
+`brew install abyssinia-labs/tap/pinkvault` installs `kist`.
 
 A rename, not an `Aliases/` entry: an alias lets the old name install the new
 formula, but Homebrew moves an installed formula only for a rename.
 
-For 0.7 only, the formula also linked `latem-vault` and `openvault`, the
-names before it, to `pinkvault`. From 0.8.0 it links `pinkvault` and `pink`
-alone. `formula_renames.json` stays, so a machine still on latem-vault 0.6.0
-moves to `pinkvault` on `brew upgrade`.
+For 0.9 only, the formula also links `pinkvault` and `pink`, PinkVault's names,
+to `kist`, which says first that it is `kist` now. kist has no short name.
+After upgrading, `kist service install` replaces a service pinkvault installed.

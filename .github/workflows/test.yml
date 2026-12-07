@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-15, ubuntu-24.04]
-        # latem-vault until bump-pinkvault's first run renames it to pinkvault.
-        formula: [latem, pinkvault, latem-vault]
+        # pinkvault until bump-kist's first run renames it to kist.
+        formula: [latem, kist, pinkvault]
     runs-on: ${{ matrix.os }}
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
