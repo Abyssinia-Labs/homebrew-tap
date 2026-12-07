@@ -1,4 +1,4 @@
-# Written by bin/bump from latem v0.14.1's checksums, signed by latem's
+# Written by bin/bump from latem v0.15.0's checksums, signed by latem's
 # release key D73938C642AD64D3. Change bin/bump, not this file.
 class Latem < Formula
   desc "Self-hosted CI runner with first-class mobile builds"
@@ -12,23 +12,23 @@ class Latem < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.14.1/latem_0.14.1_darwin_arm64.tar.gz"
-      sha256 "65166ea2d6d265a08de365d4675df6616cf0b49c2e40ab7fb9d6318587072047"
+      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.15.0/latem_0.15.0_darwin_arm64.tar.gz"
+      sha256 "1aa556d005297a8c72401a240b90af59f5fbf57799498c332515cc619b103155"
     end
     on_intel do
-      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.14.1/latem_0.14.1_darwin_amd64.tar.gz"
-      sha256 "1cd264b1aa5260e91a609af17fc6e4aebad46f8c655de7f0470841dcda188868"
+      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.15.0/latem_0.15.0_darwin_amd64.tar.gz"
+      sha256 "fdb7c58cb14382d349e60e846c5e488bcb88647dc0ab2a3c52f721ba345ceee2"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.14.1/latem_0.14.1_linux_arm64.tar.gz"
-      sha256 "249c753418930c34a22969c0c91ddeb9b17f090a32ea43ff508de45a716e3221"
+      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.15.0/latem_0.15.0_linux_arm64.tar.gz"
+      sha256 "e3c064a58cb8dcaf6c480eaa22bdcc0a2d911fa5932ece3e941f58680c2068ed"
     end
     on_intel do
-      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.14.1/latem_0.14.1_linux_amd64.tar.gz"
-      sha256 "d7af5e5711fff165486bd421d1f7a7da3ded8acb095b6d6f27ea8e17d6f4a76a"
+      url "https://github.com/Abyssinia-Labs/latem/releases/download/v0.15.0/latem_0.15.0_linux_amd64.tar.gz"
+      sha256 "513385744e56869c95b83be6e9e1eff0eb84955a3b4161f8a07e909c915accc7"
     end
   end
 
