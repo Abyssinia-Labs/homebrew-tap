@@ -1,6 +1,6 @@
 cask "tackboard" do
-  version "0.2.0"
-  sha256 "973188f8e219afea1ead9938870a76cef5ff020272dcbaa37c6731f80837ab2d"
+  version "0.3.0"
+  sha256 "f6a09e96e3258adb3ec2efacb79003ce484a02f28b40296c371fbf5ebc1bdc4b"
 
   url "https://github.com/Abyssinia-Labs/tackboard/releases/download/v#{version}/Tackboard.zip"
   name "Tackboard"
@@ -12,6 +12,7 @@ cask "tackboard" do
     strategy :github_latest
   end
 
+  auto_updates true
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
