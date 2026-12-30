@@ -1,6 +1,6 @@
 cask "tackboard" do
-  version "0.4.0"
-  sha256 "e5d57274c5b7f0c955955a6cf68dcd0a66ed274598e78a275b3e5c8632bb09b8"
+  version "0.5.0"
+  sha256 "9fdc97dbcf45c20d7f0228d6a7a1c6c0cccabd2f8c6d0f97c9922d76262f0e3c"
 
   url "https://github.com/Abyssinia-Labs/tackboard/releases/download/v#{version}/Tackboard.zip"
   name "Tackboard"
